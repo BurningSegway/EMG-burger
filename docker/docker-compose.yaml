@@ -1,0 +1,42 @@
+version: "3.8"
+
+services:
+  burger_pi:
+    container_name: burger
+    cap_add:
+      - NET_ADMIN
+      - SYS_ADMIN
+    devices:
+      - /dev/net/tun
+    
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        USER_UID: ${UID}
+        USER_GID: ${GID}
+    image: burger:latest
+
+    privileged: true
+    network_mode: host
+
+    environment:
+      - DISPLAY=${DISPLAY}
+      - QT_X11_NO_MITSHM=1
+
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - ${HOME}/EMG-burger/workspace:/home/ws
+      - /dev:/dev
+
+    stdin_open: true
+    tty: true
+
+    command: >
+      bash -c "
+        source /opt/ros/humble/setup.bash &&
+        if [ -f /home/ros_workspace/install/setup.bash ]; then
+          source /home/ros_workspace/install/setup.bash;
+        fi &&
+        bash
+      "
